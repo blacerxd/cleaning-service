@@ -1,17 +1,40 @@
 package executor
 
-type Repository struct {}
+import (
+	"context"
 
-type Executor struct {
-	ID   int    `json:"id"`
-	Name string `json:"name"`
-}
-func NewRepository() *Repository {
-	return &Repository{}
+	"github.com/blacerxd/cleaning-service/internal/db/sqlc"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+type Repository struct {
+	queries db.Querier
 }
 
-var executors = []Executor{
-	{ID: 1, Name: "Executor 1"},
-	{ID: 2, Name: "Executor 2"},
-	{ID: 3, Name: "Executor 3"},
+func NewRepository(p *pgxpool.Pool) *Repository {
+	queries := db.New(p)
+	return &Repository{
+		queries: queries,
+	}
+}
+
+func (r *Repository) GetAll(ctx context.Context) ([]db.Executor, error){
+	executors, err := r.queries.GetExecutors(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if executors == nil{
+		sl1 := make ([]db.Executor, 0)
+		return sl1, nil
+	}
+
+	return executors, nil
+}
+
+func (r *Repository) GetById (ctx context.Context, id int32) (db.Executor, error){
+	executor, err := r.queries.GetExecutorById(ctx, id)
+	if err != nil {
+		return db.Executor{}, err
+	}
+	return executor, nil
 }
