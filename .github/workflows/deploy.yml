@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  check n build:
+  check_n_build:
     runs-on: ubuntu-latest
     steps:
       - name: check code
