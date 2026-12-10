@@ -1,9 +1,11 @@
 package executor
 
 import (
+	"errors"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jackc/pgx/v5"
 )
 
 type Handler struct {
@@ -29,25 +31,33 @@ func (h *Handler) GetAll(c *gin.Context) {
 	c.JSON(200, executors)
 }
 
-func (h *Handler) GetById(c *gin.Context) {
-	id, err := strconv.Atoi(c.Param("id"))
+func (h *Handler) GetByID(c *gin.Context) {
+	parsedID, err := strconv.ParseInt(c.Param("id"),10, 32)
 	if err != nil {
 		c.JSON(400, gin.H{
 			"err": "invalid id",
 		})
 		return
 	}
-
+	id := int32(parsedID)
 	executor, err := h.service.GetById(c.Request.Context(), id)
-	if err != nil {
-		c.JSON(500, gin.H{
-			"err": "internal server error",
+	if errors.Is(err, pgx.ErrNoRows){
+		c.JSON(404, gin.H{
+			"err": "Page Not Found",
 		})
 		return
 	}
-	c.JSON(200, executor)
+	if err != nil{
+		c.JSON(500, gin.H{
+			"err": "Internal Server Error",
+		})
+		return
+	}
+	if err == nil{
+		c.JSON(200, executor)
+	}
 }
-
+/*
 func (h *Handler) Create (c *gin.Context){
 	var req Executor
 
@@ -66,3 +76,4 @@ func (h *Handler) Create (c *gin.Context){
 	}
 	c.JSON(201, user)
 }
+*/
