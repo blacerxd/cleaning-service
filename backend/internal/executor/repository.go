@@ -31,7 +31,7 @@ func (r *Repository) GetAll(ctx context.Context) ([]db.Executor, error){
 	return executors, nil
 }
 
-func (r *Repository) GetById (ctx context.Context, id int32) (db.Executor, error){
+func (r *Repository) GetByID (ctx context.Context, id int32) (db.Executor, error){
 	executor, err := r.queries.GetExecutorById(ctx, id)
 	if err != nil {
 		return db.Executor{}, err
