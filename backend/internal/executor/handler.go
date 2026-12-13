@@ -33,17 +33,25 @@ func (h *Handler) GetAll(c *gin.Context) {
 
 func (h *Handler) GetByID(c *gin.Context) {
 	parsedID, err := strconv.ParseInt(c.Param("id"),10, 32)
-	if err != nil {
+	
+	if err != nil{
+		c.JSON(400, gin.H{
+			"err": "The ID must be a number.",
+		})
+		return
+	}
+
+	id := int32(parsedID)
+	executor, err := h.service.GetByID(c.Request.Context(), id)
+	if errors.Is(err, ErrInvalidID){
 		c.JSON(400, gin.H{
 			"err": "invalid id",
 		})
 		return
 	}
-	id := int32(parsedID)
-	executor, err := h.service.GetById(c.Request.Context(), id)
 	if errors.Is(err, pgx.ErrNoRows){
 		c.JSON(404, gin.H{
-			"err": "Page Not Found",
+			"err": "Executor Not Found",
 		})
 		return
 	}
@@ -53,9 +61,8 @@ func (h *Handler) GetByID(c *gin.Context) {
 		})
 		return
 	}
-	if err == nil{
-		c.JSON(200, executor)
-	}
+	c.JSON(200, executor)
+
 }
 /*
 func (h *Handler) Create (c *gin.Context){

@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	GetAccountByEmail(ctx context.Context, email string) (Account, error)
 	GetExecutorById(ctx context.Context, id int32) (Executor, error)
 	GetExecutors(ctx context.Context) ([]Executor, error)
 }

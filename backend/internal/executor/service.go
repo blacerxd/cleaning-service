@@ -2,6 +2,7 @@ package executor
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/blacerxd/cleaning-service/internal/db/sqlc"
@@ -9,6 +10,8 @@ import (
 type Service struct {
 	repository *Repository
 }
+
+var ErrInvalidID = errors.New("invalid id")
 
 func NewService(repository *Repository) *Service {
 	return &Service{
@@ -24,14 +27,15 @@ func (s *Service) GetAll(ctx context.Context) ([]db.Executor, error){
 	return executors, nil
 }
 
-func (s *Service) GetById(ctx context.Context, id int32) (db.Executor, error){
+func (s *Service) GetByID(ctx context.Context, id int32) (db.Executor, error){
+
 	if id <= 0 {
-		return db.Executor{}, fmt.Errorf("invalid id")
+		return db.Executor{}, ErrInvalidID
 	}
 
-	executor, err := s.repository.GetById(ctx, id)
+	executor, err := s.repository.GetByID(ctx, id)
 	if err != nil {
-		return db.Executor{}, err
+		return db.Executor{}, fmt.Errorf("service: get executor by id: %w", err)
 	}
 	return executor, nil
 }
