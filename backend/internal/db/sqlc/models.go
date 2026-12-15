@@ -227,6 +227,15 @@ type OrderService struct {
 	Price     pgtype.Numeric `json:"price"`
 }
 
+type RefreshToken struct {
+	ID        int32              `json:"id"`
+	AccountID int32              `json:"account_id"`
+	TokenHash string             `json:"token_hash"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	RevokedAt pgtype.Timestamptz `json:"revoked_at"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type Service struct {
 	ID          int32       `json:"id"`
 	Name        string      `json:"name"`

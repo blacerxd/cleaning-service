@@ -25,3 +25,70 @@ func (q *Queries) GetAccountByEmail(ctx context.Context, email string) (Account,
 	)
 	return i, err
 }
+
+const getExecutorByAccountID = `-- name: GetExecutorByAccountID :one
+SELECT id, account_id, name, last_name, phone, is_active, started_at
+FROM executors
+WHERE account_id = $1
+LIMIT 1
+`
+
+func (q *Queries) GetExecutorByAccountID(ctx context.Context, accountID int32) (Executor, error) {
+	row := q.db.QueryRow(ctx, getExecutorByAccountID, accountID)
+	var i Executor
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Name,
+		&i.LastName,
+		&i.Phone,
+		&i.IsActive,
+		&i.StartedAt,
+	)
+	return i, err
+}
+
+const getUserByAccountID = `-- name: GetUserByAccountID :one
+SELECT id, account_id, name, last_name, is_active, phone
+FROM users
+WHERE account_id = $1
+LIMIT 1
+`
+
+func (q *Queries) GetUserByAccountID(ctx context.Context, accountID int32) (User, error) {
+	row := q.db.QueryRow(ctx, getUserByAccountID, accountID)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Name,
+		&i.LastName,
+		&i.IsActive,
+		&i.Phone,
+	)
+	return i, err
+}
+
+const registerUser = `-- name: RegisterUser :one
+INSERT INTO accounts (email, pass_hash, role) VALUES ($1, $2, $3)
+RETURNING id, email, pass_hash, role, is_active
+`
+
+type RegisterUserParams struct {
+	Email    string   `json:"email"`
+	PassHash string   `json:"pass_hash"`
+	Role     UserRole `json:"role"`
+}
+
+func (q *Queries) RegisterUser(ctx context.Context, arg RegisterUserParams) (Account, error) {
+	row := q.db.QueryRow(ctx, registerUser, arg.Email, arg.PassHash, arg.Role)
+	var i Account
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.PassHash,
+		&i.Role,
+		&i.IsActive,
+	)
+	return i, err
+}

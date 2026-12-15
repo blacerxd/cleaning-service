@@ -2,7 +2,9 @@ version: "2"
 sql:
   - engine: "postgresql"
     queries: "db/queries"
-    schema: "db/migrations/000001_init.up.sql"
+    schema:
+    - "db/migrations/000001_init.up.sql"
+    - "db/migrations/000002_refresh_tokens.up.sql"
     gen:
       go:
         package: "db"

@@ -15,7 +15,6 @@ func AuthMiddleware(secret string) gin.HandlerFunc{
 			})
 			return
 		}
-
 		token := strings.TrimPrefix(strings.TrimSpace(getToken), "Bearer ")
 		if strings.TrimSpace(token) == ""{
 			c.AbortWithStatusJSON(401, gin.H{
@@ -24,7 +23,7 @@ func AuthMiddleware(secret string) gin.HandlerFunc{
 			return
 		}
 
-		parseToken, err := ParseToken(token, secret)
+		parseToken, err := ParseToken(token, secret, "access")
 		if err != nil {
 			c.AbortWithStatusJSON(401, gin.H{
 				"err": "Unauthorized",

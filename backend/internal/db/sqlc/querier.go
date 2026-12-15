@@ -9,9 +9,25 @@ import (
 )
 
 type Querier interface {
+	AssignExecutorToOrder(ctx context.Context, arg AssignExecutorToOrderParams) (Order, error)
+	CreateOrder(ctx context.Context, arg CreateOrderParams) (Order, error)
+	CreateRefreshToken(ctx context.Context, arg CreateRefreshTokenParams) (RefreshToken, error)
+	DeleteOrder(ctx context.Context, id int32) error
 	GetAccountByEmail(ctx context.Context, email string) (Account, error)
+	GetAllOrders(ctx context.Context, arg GetAllOrdersParams) ([]Order, error)
+	GetExecutorByAccountID(ctx context.Context, accountID int32) (Executor, error)
 	GetExecutorById(ctx context.Context, id int32) (Executor, error)
 	GetExecutors(ctx context.Context) ([]Executor, error)
+	GetOrderByID(ctx context.Context, id int32) (Order, error)
+	GetOrdersByExecutorID(ctx context.Context, arg GetOrdersByExecutorIDParams) ([]Order, error)
+	GetOrdersByStatus(ctx context.Context, arg GetOrdersByStatusParams) ([]Order, error)
+	GetOrdersByUserID(ctx context.Context, arg GetOrdersByUserIDParams) ([]Order, error)
+	GetRefreshTokenByHash(ctx context.Context, tokenHash string) (RefreshToken, error)
+	GetUserByAccountID(ctx context.Context, accountID int32) (User, error)
+	RegisterUser(ctx context.Context, arg RegisterUserParams) (Account, error)
+	RevokeRefreshToken(ctx context.Context, id int32) error
+	UpdateOrderDetails(ctx context.Context, arg UpdateOrderDetailsParams) (Order, error)
+	UpdateOrderStatus(ctx context.Context, arg UpdateOrderStatusParams) (Order, error)
 }
 
 var _ Querier = (*Queries)(nil)
